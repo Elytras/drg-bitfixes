@@ -11,7 +11,8 @@ crashes and limits in the game itself.
    it changed, or why it changed nothing.
 
 Every patch checks the bytes it is about to change before it writes them. After a game update that moves
-the code, a patch no longer matches and writes nothing: the game then behaves as stock, never half-patched.
+the code, a site that moved no longer matches and is left as stock. A file that patches several sites can then
+apply in part: compare `bitfix.txt` with the lines its header lists.
 Each file's header says what it fixes, how, and which lines `bitfix.txt` should show.
 
 ## Patches
