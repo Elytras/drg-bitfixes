@@ -1,7 +1,7 @@
 # DRG bitfixes
 
 Byte patches for Deep Rock Galactic, written for [bitfix](https://github.com/trumank/bitfix): fixes for
-crashes and limits in the game itself, for players who run no other mod framework.
+crashes and limits in the game itself.
 
 ## Install
 
