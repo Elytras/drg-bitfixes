@@ -29,6 +29,10 @@ Each file's header says what it fixes, how, and which lines `bitfix.txt` should 
 
 ## Status against the current game build
 
+Checked on 2026-12-03 against FSD CL-169161 (the release build: Season 7 is live), the same way: all seven
+apply unchanged, the bitfix tests pass, and none prints
+"unrecognised" or "NOTHING written".
+
 Checked on 2026-11-27 against FSD CL-168013 (the experimental branch), the same way: all seven apply
 unchanged, the bitfix tests pass, and none prints "unrecognised" or
 "NOTHING written".
@@ -46,7 +50,7 @@ message's limit in a register (`mov r9d`) where CL-158958 put it on the stack, s
 checks no longer matched and only the two reserves were raised. It now carries both shapes of each
 limit check; on either build exactly one of each pair matches. The compactor budgets did not move.
 
-On CL-158958 (the current release) all five applied when checked on 2026-11-11, and the release
+On CL-158958 (the release before Season 7) all five applied when checked on 2026-11-11, and the release
 patterns of the terrain fix are kept unchanged, so it still covers release; this check could not rerun
 on that exe, which the experimental install replaced. `aggro_cap.lua` finds its sites by scanning near
 its match instead of at fixed distances, so it survives the code moving between builds.
