@@ -25,9 +25,17 @@ Each file's header says what it fixes, how, and which lines `bitfix.txt` should 
 | `critter_cull_crash_fix.lua` | **Critter Cull Crash Fix.** A host-side crash, ACCESS_VIOLATION reading 0x130, blamed on flying critters. |
 | `aggro_cap.lua` | **Aggro Cap.** Raises how many enemies may attack one target at once, without the out-of-bounds read that a plain cap bump gives. |
 | `increased_players_fix.lua` | **Increased Players Fix.** For lobbies that a player-count mod raises above four players: the game's telemetry state updater, which some of those mods crash in, returns at once. Telemetry is all it feeds; nothing in play changes. |
+| `stickier_flame.lua` | **Stickier Flame.** Not a fix: sticky flames from the flamethrower stick to any actor they hit, not only terrain (so does the cryo cannon's sticky effect, which goes through the same spawner). This is the example from the bitfix README, rewritten to survive builds and to check what it writes. Flame wall segments and the Shard Diffractor's beam still stick to terrain only. |
 | `terrain_spawn_crash_fix.lua` | **Terrain Spawn Crash Fix.** An access violation reading 0x3 at `FSD-Win64-Shipping.exe+0x1578230` mid-mission, on the experimental build CL-166125: while the game picks free spots on the cave surface (for enemy spawns), it reads a terrain chunk whose triangle group has no index list. The group is skipped instead. |
 
 ## Status against the current game build
+
+Checked on 2026-12-11 against FSD CL-171157 (the release hotfix of 2026-12-10), the same way: all seven apply
+unchanged, the bitfix tests pass, and none prints "unrecognised" or "NOTHING written".
+
+`stickier_flame.lua` was checked on 2026-12-11 against FSD CL-171157 (release) by running its Lua over the
+game's exe: it matches once and writes the two bytes of one short jump. Its second pattern, for the shape
+the function had before Season 7, matches once on CL-158958's code instead. It has not been tried in game.
 
 Checked on 2026-12-03 against FSD CL-169161 (the release build: Season 7 is live), the same way: all seven
 apply unchanged, the bitfix tests pass, and none prints
