@@ -33,8 +33,8 @@ Each file's header says what it fixes, how, and which lines `bitfix.txt` should 
 
 Checked on 2026-12-17 against FSD CL-172636 (the release patch of that day) by running each file's Lua over the
 game's exe: all nine apply, the older ones unchanged, the bitfix tests pass, and none prints "unrecognised" or
-"NOTHING written". `status_effect_crash_fix.lua` is new and has not been tried in game yet; it also applies to
-CL-171157.
+"NOTHING written". `status_effect_crash_fix.lua` is new: it applies cleanly in game, but the
+crash it fixes has not been reproduced. It also applies to CL-171157.
 
 Checked on 2026-12-11 against FSD CL-171157 (the release hotfix of 2026-12-10), the same way: all seven apply
 unchanged, the bitfix tests pass, and none prints "unrecognised" or "NOTHING written".
