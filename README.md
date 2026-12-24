@@ -19,7 +19,7 @@ Each file's header says what it fixes, how, and which lines `bitfix.txt` should 
 
 | File | What it fixes |
 | --- | --- |
-| `terrain_memory_crash_fix.lua` | **Terrain Memory Crash Fix.** "FSDVirtualMem::Commit failed with error: 487" (or "ExpandingArray out of range (MAXSIZE 67108864)") during heavy terrain destruction, such as chains of exploders. The terrain's vertex and plane pools get a bigger reserve (`POOL_MIB` at the top of the file, default 1920, stock 960) and their cleanup gets a bigger per-frame budget, so it finishes. |
+| `terrain_memory_crash_fix.lua` | **Terrain Memory Crash Fix.** "FSDVirtualMem::Commit failed with error: 487" (or "ExpandingArray out of range (MAXSIZE 67108864)") during heavy terrain destruction, such as chains of exploders. The terrain's vertex and plane pools get a bigger reserve (`POOL_MIB` at the top of the file, default 1920, stock 960) and their cleanup gets a bigger per-frame budget, so it finishes. Since 2026-12-24 also "ExpandingArray out of range (MAXSIZE 65536)": the table of what stands in the enemies' ways (shields, pods, flames, vines) gets sixteen times the room. One huge object, or thousands that come and go, fill it, mostly a mod's. |
 | `carve_crash_fix.lua` | **Carve Crash Fix.** An access violation (at 0x440, 0x630 or 0x3C0) while terrain is carved: a cell that is all rock or all air has no planes, and three routines read that empty plane list. |
 | `chunk_spawn_crash_fix.lua` | **Chunk Spawn Crash Fix.** "access violation (write of 0x248)" in `AResourceChunk::SpawnChunk` when a resource chunk fails to spawn (often a mod pointing at a chunk class that is not installed). |
 | `critter_cull_crash_fix.lua` | **Critter Cull Crash Fix.** A host-side crash, ACCESS_VIOLATION reading 0x130, blamed on flying critters. |
@@ -32,6 +32,11 @@ Each file's header says what it fixes, how, and which lines `bitfix.txt` should 
 | `terrain_spawn_crash_fix.lua` | **Terrain Spawn Crash Fix.** An access violation reading 0x3 at `FSD-Win64-Shipping.exe+0x1578230` mid-mission, on the experimental build CL-166125: while the game picks free spots on the cave surface (for enemy spawns), it reads a terrain chunk whose triangle group has no index list. The group is skipped instead. |
 
 ## Status against the current game build
+
+`terrain_memory_crash_fix.lua` got its part for the enemies' ways on 2026-12-24. Its Lua, run over the exe of CL-172636, matches the
+new patterns as often as it should (six reserves, one limit, one cleanup budget). Tried in the game: one blocker grown to 80 m filled the
+stock table to its 65,536 entries and ended the game; with the new part written into the running game, the same steps went to 71,816
+entries, and the game went on and cleaned up afterwards. On other builds a pattern that does not match leaves its part as stock.
 
 `precision_streak_fix.lua` was added on 2026-12-20. Its Lua, run over the exes of CL-172636 and CL-171157, matches each pattern once and rewrites the 35 bytes as intended. It was then applied to two running copies of CL-172636, a host and a client in one mission: with the effect on, the host's assault rifle went from 0.9 to 0.45 spread and the client's revolver from 1.056 to 0.528; with the effect off, or with the stock bytes back, both stayed at stock.
 

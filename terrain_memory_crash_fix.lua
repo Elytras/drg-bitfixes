@@ -19,12 +19,20 @@
 --      a carve; passes just finish. This is the fix: in a test dig the stock pool kept climbing while
 --      the patched one stayed flat.
 --
+-- A third limit of the same kind: "ExpandingArray out of range (MAXSIZE 65536)", on the game thread. For the
+-- enemies' ways the terrain keeps a list for every 2 m cell that the box of a blocker touches (a shield, a pod, a
+-- flame, a vine). The lists have room, the table of them holds 65536: each change to a cell appends one, each
+-- rebuild of the ways a copy for every changed cell, and this pool is compacted only while no rebuild runs either.
+-- One huge blocker (a mod's), or thousands that come and go, fill it. The table gets sixteen times the room, and
+-- its compactor the bigger budget. (Read in CL-172636; where a pattern does not match, that part stays stock.)
+--
 -- Every write is either inside a matched pattern or at a fixed offset that is read and checked first.
 -- A pattern that no longer matches (a game update) writes nothing, and the game behaves as stock.
 --
 -- INSTALL: drop this file in  <Deep Rock Galactic>/FSD/Binaries/Win64/bitfix/
 -- CHECK:   bitfix.txt should show four "vertex_pool:" and four "planes_pool:" lines (reserve, grow
---          limit, compactor limit, compactor budget).
+--          limit, compactor limit, compactor budget), and eight "path_table:" lines (six reserves, grow
+--          limit, compactor budget).
 --
 -- Check with tools/bitfix/test_csg_vertex_pool.py.
 
@@ -75,6 +83,11 @@ local POOLS = {
                budgetBytes = { 0x45, 0x84, -1, 0x75, 0x19, 0x81, 0xFD, 0xF4, 0x01, 0x00, 0x00, 0x0F, 0x8D,
                                -1, -1, -1, -1, 0x41, 0x81, 0xFE, 0x88, 0x13, 0x00, 0x00, 0x0F, 0x8D } },
 }
+-- The table of the path blockers' lists, 16 bytes each. Its limit check serves the tables of three pools, and all
+-- six pools with a table of this size reserve it alike, so all of them get the room: address space, no memory.
+local PATHS = { tag = "path_table", oldMax = 0x10000, newMax = 0x100000, oldReserve = 0x100000, newReserve = 0x1010000,
+                budgetVerts = 0x40000, budgetAt = -0x164, budgetBytes = POOLS.vertex.budgetBytes }
+
 if not BAD_SETTING then
     for _, p in pairs(POOLS) do p.newMax, p.newReserve = limits(p.oldMax, p.elem, mib) end
 end
@@ -129,6 +142,27 @@ local function grow(p, cmpAt, msgAt)
     end
 end
 
+local function raiseBudget(ctx, p, at)
+    if not RAISE_BUDGET then return end
+    local b = at + p.budgetAt
+    for i = 1, #p.budgetBytes do
+        if p.budgetBytes[i] >= 0 and ctx[b + i - 1] ~= p.budgetBytes[i] then
+            print(string.format("%s: compactor budget at %X is not where it was - NOT patching", p.tag, b))
+            return
+        end
+    end
+    set32(ctx, b + BUDGET_RANGES, OLD_RANGES, NEW_RANGES, p.tag, "budget ranges")
+    set32(ctx, b + BUDGET_ENTRIES, OLD_ENTRIES, p.budgetVerts, p.tag, "budget entries")
+    print(string.format("%s: compactor budget %d/%d -> %d/%d at %X",
+                        p.tag, OLD_RANGES, OLD_ENTRIES, NEW_RANGES, p.budgetVerts, b))
+end
+
+local function budget(p)
+    return function(ctx)
+        if not refused() then raiseBudget(ctx, p, ctx:address()) end
+    end
+end
+
 local function compactor(p, cmpAt, msgAt)
     return function(ctx)
         if refused() then return end
@@ -137,18 +171,7 @@ local function compactor(p, cmpAt, msgAt)
             set32(ctx, at + msgAt, p.oldMax, p.newMax, p.tag, "compactor message")
             print(string.format("%s: compactor limit %X -> %X at %X", p.tag, p.oldMax, p.newMax, at))
         end
-        if not RAISE_BUDGET then return end
-        local b = at + p.budgetAt
-        for i = 1, #p.budgetBytes do
-            if p.budgetBytes[i] >= 0 and ctx[b + i - 1] ~= p.budgetBytes[i] then
-                print(string.format("%s: compactor budget at %X is not where it was - NOT patching", p.tag, b))
-                return
-            end
-        end
-        set32(ctx, b + BUDGET_RANGES, OLD_RANGES, NEW_RANGES, p.tag, "budget ranges")
-        set32(ctx, b + BUDGET_ENTRIES, OLD_ENTRIES, p.budgetVerts, p.tag, "budget entries")
-        print(string.format("%s: compactor budget %d/%d -> %d/%d at %X",
-                            p.tag, OLD_RANGES, OLD_ENTRIES, NEW_RANGES, p.budgetVerts, b))
+        raiseBudget(ctx, p, at)
     end
 end
 
@@ -195,4 +218,19 @@ return {
     { pattern = '48 63 B7 FC 00 00 00 3B 77 08 0F 8E ?? ?? ?? ?? 44 8B 57 0C 41 3B F2 7E ?? 81 FE 00 00 00 04 '
              .. '7C 3B 48 8D 05 ?? ?? ?? ?? C7 44 24 28 00 00 00 04',
       match = compactor(P, 0x1B, 0x2C) },
+
+    -- DeepCSGPoolSet ctor, the two tables of each of six pools: lea rcx,[rdi-20h]; mov edx,100000h; ...
+    { pattern = '48 8D 4F E0 BA 00 00 10 00 48 8B 00 4C 89 27 44 89 67 08', match = reserve(PATHS, 0x05) },
+    -- ExpandingArray<16-byte ranges>::Grow: other grows have the same limit, so the stride belongs to it
+    { pattern = '8B DA 48 8B F9 81 FA 00 00 01 00 7C ?? 41 B9 00 00 01 00 4C 8D 05 ?? ?? ?? ?? '
+             .. 'BA 84 00 00 00 48 8D 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? E8 ?? ?? ?? ?? '
+             .. '8D 83 FF 0F 00 00 99 81 E2 FF 0F 00 00 8D 1C 02 48 63 57 0C '
+             .. '81 E3 00 F0 FF FF 8B CB 2B CA 48 C1 E2 04',
+      match = grow(PATHS, 0x07, 0x0F) },
+    -- DeepArrayPool<FPFCollisionKey>::Compact, at its check of the lists' data (4 bytes a key: shl r8,2)
+    { pattern = '48 63 B7 FC 00 00 00 3B 77 08 0F 8E ?? ?? ?? ?? 44 8B 57 0C 41 3B F2 7E ?? 81 FE 00 00 10 00 '
+             .. '7C ?? 41 B9 00 00 10 00 4C 8D 05 ?? ?? ?? ?? BA 84 00 00 00 48 8D 0D ?? ?? ?? ?? '
+             .. 'E8 ?? ?? ?? ?? E8 ?? ?? ?? ?? 44 8B 57 0C 8D 86 FF 0F 00 00 99 81 E2 FF 0F 00 00 8D 1C 02 49 63 D2 '
+             .. '81 E3 00 F0 FF FF 8B CB 41 2B CA 4C 63 C1 48 8B 0F 49 C1 E0 02',
+      match = budget(PATHS) },
 }
