@@ -50,9 +50,15 @@ guest you get what your host has.
 | `looks_and_sounds_fix.lua` | you | **Looks and Sounds Fix.** The ice on a frozen dwarf was full-grown too early. Ore that flies to a team mate shrank at once and grew on its way. Fragile plants fell ahead of the walker, not behind him. Sliding down a steep slope sounded like ice. A hit on the host's own shield was heard and felt twice. |
 | `mod_menu_fix.lua` | you | **Mod Menu Fix.** In the game's own mod menu, mods and authors that start with a small letter came after Z, and a mod loadout went on counting a mod that is gone. |
 
+This one changes what you earn, so it is a file of its own:
+
+| File | Who needs it | What it changes |
+| --- | --- | --- |
+| `changes_mission_pay_secondary_objectives.lua` | you | **Pays less.** In a mission with several secondary objectives (Core Corruption, a Lithophage Outbreak or a Secret Secondary adds one), one that was done paid the credits of all of them. Now each pays when it was done itself. |
+
 ## Status against the current game build
 
-The eleven files under "Not crashes" were added on 2026-12-24 for CL-172636. Each pattern matches once in its exe, and the
+The twelve files under "Not crashes" were added on 2026-12-24 for CL-172636. Each pattern matches once in its exe, and the
 game's own functions, run from a copy of the exe before and after the patch, do the wrong thing before and the right one
 after. They have not been tried in the running game yet.
 
