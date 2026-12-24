@@ -1,7 +1,7 @@
 # DRG bitfixes
 
 Byte patches for Deep Rock Galactic, written for [bitfix](https://github.com/trumank/bitfix): fixes for
-crashes and limits in the game itself.
+crashes, limits and bugs in the game itself.
 
 ## Install
 
@@ -31,7 +31,25 @@ Each file's header says what it fixes, how, and which lines `bitfix.txt` should 
 | `precision_streak_fix.lua` | **Precision Streak Fix.** Not a crash: the perk Precision Streak's accuracy bonus never reached a dwarf's gun. The game's spread code looks for the shooter's stats on a pawn class dwarves do not belong to, so the perk's ×2 spread reduction was lost. It now reads the dwarf's own stats, for guns the dwarf holds, so spread halves while the streak lasts. Placed sentry guns keep their stock spread. The perk's recoil and reload parts already worked and are not touched. |
 | `terrain_spawn_crash_fix.lua` | **Terrain Spawn Crash Fix.** An access violation reading 0x3 at `FSD-Win64-Shipping.exe+0x1578230` mid-mission, on the experimental build CL-166125: while the game picks free spots on the cave surface (for enemy spawns), it reads a terrain chunk whose triangle group has no index list. The group is skipped instead. |
 
+### Not crashes: bugs of the game
+
+All of these work beside players who do not have them. "Host" means the patch works when you host or play alone; as a
+guest you get what your host has.
+
+| File | Who needs it | What it fixes |
+| --- | --- | --- |
+| `voice_volume_fix.lua` | you | **Voice Volume Fix.** While you move the voice chat slider in the options you hear the others at a twelfth of the volume that the same place of the slider gives once the options are closed. Now you hear the real volume at once. |
+| `loadout_shuffle_fix.lua` | you | **Loadout Shuffle Fix.** Shuffling a loadout that is not the selected one changed its weapons, but put the new upgrades, overclocks and skins into the selected one, over your own choice there. Now everything goes to the loadout you shuffle. |
+| `menu_cursor_fix.lua` | you | **Menu Cursor Fix.** Closing a menu could leave the cursor on the screen and the dwarf without keys, when every other window left had been destroyed by its owner. Mods' windows can do that; none of the game's own is known to. |
+| `time_zone_fix.lua` | you | **Time Zone Fix.** The end of an event on the sign in the space rig was up to a day off: your time zone was taken off instead of added. The trade terminal's news differed from one time zone to the next and jumped when the clocks changed. |
+| `swarmer_despawn_fix.lua` | host | **Swarmer Despawn Fix.** In a team that is spread out, swarmers next to one dwarf vanished because another dwarf was far away. They now go by the nearest dwarf, as the other enemies do. |
+| `tremor_end_fix.lua` | host | **Tremor End Fix.** The Oppressor's tremor started its particles once more when it ended, and counted as active for good. |
+
 ## Status against the current game build
+
+`voice_volume_fix.lua`, `loadout_shuffle_fix.lua`, `menu_cursor_fix.lua`, `time_zone_fix.lua`, `swarmer_despawn_fix.lua` and `tremor_end_fix.lua`
+were added on 2026-12-24 for CL-172636. Each pattern matches once in its exe, and the game's own functions, run from a copy of the exe before
+and after the patch, do the wrong thing before and the right one after. They have not been tried in the running game yet.
 
 `terrain_memory_crash_fix.lua` got its part for the enemies' ways on 2026-12-24. Its Lua, run over the exe of CL-172636, matches the
 new patterns as often as it should (six reserves, one limit, one cleanup budget). Tried in the game: one blocker grown to 80 m filled the
