@@ -44,7 +44,7 @@ guest you get what your host has.
 | `time_zone_fix.lua` | you | **Time Zone Fix.** The end of an event on the sign in the space rig was up to a day off: your time zone was taken off instead of added. The trade terminal's news differed from one time zone to the next and jumped when the clocks changed. |
 | `swarmer_despawn_fix.lua` | host | **Swarmer Despawn Fix.** In a team that is spread out, swarmers next to one dwarf vanished because another dwarf was far away. They now go by the nearest dwarf, as the other enemies do. |
 | `tremor_end_fix.lua` | host | **Tremor End Fix.** The Oppressor's tremor started its particles once more when it ended, and counted as active for good. |
-| `mission_placement_fix.lua` | host | **Mission Placement Fix.** Where a mission's things stand in the cave. A Deep Scan's resonance crystals and the legs of a broken Mini-MULE were missing or sat close together, a deep dive's liquid morkite wells stood where they do not fit and its black boxes could be missing, and a Salvage Operation's repair points lay at any height. Never more is placed than the mission orders. |
+| `mission_placement_fix.lua` | host | **Mission Placement Fix.** Where a mission's things stand in the cave. A Deep Scan's resonance crystals and the legs of a broken Mini-MULE were missing or sat close together, a deep dive's liquid morkite wells stood where they do not fit and its black boxes could be missing, and a Salvage Operation's repair points were chosen without regard to the height of the wreck (in the three caves tried that made no difference). Never more is placed than the mission orders. |
 | `space_rig_fix.lua` | you | **Space Rig Fix.** Mission Control could say a line meant for you alone again a moment later. A tip of your last credit did not count in your statistics. A second save slot got the number of the first. Of two things in reach the farther one was offered. The equipment terminal never showed the platform gun's "Less fall damage" and "Bug repellant". |
 | `third_person_fix.lua` | you | **Third Person Fix.** With a gamepad the sensitivity counted twice for up and down in third person, so half of it turned the camera at a quarter of the speed. A dwarf who had turned while he walked stood in his old heading for about a second when he stopped. |
 | `looks_and_sounds_fix.lua` | you | **Looks and Sounds Fix.** The ice on a frozen dwarf was full-grown too early. Ore that flies to a team mate shrank at once and grew on its way. Fragile plants fell ahead of the walker, not behind him. Sliding down a steep slope sounded like ice. A hit on the host's own shield was heard and felt twice. |
@@ -55,9 +55,10 @@ guest you get what your host has.
 The eleven files under "Not crashes" were added on 2026-12-24 for CL-172636. Each pattern matches once in its exe, and the
 game's own functions, run from a copy of the exe before and after the patch, do the wrong thing before and the right one
 after. In the running game, one player alone with and without the files, every changed byte was as written, and these were
-seen to work: the voice chat slider, Mission Control's line, the number of a new save slot, the platform gun's two lines,
-the trade terminal's clock, the legs of a Mini-MULE, the wells of a deep dive and the hit on the host's own shield. The
-other fixes have not been watched there yet.
+seen to work: the voice chat slider, the shuffled loadout, Mission Control's line, the number of a new save slot, the
+platform gun's two lines, the trade terminal's clock, the legs of a Mini-MULE, the wells of a deep dive, the end of the
+Oppressor's tremor and the hit on the host's own shield. The other fixes have not been watched there yet, and none has
+been tried in a game with others.
 
 `terrain_memory_crash_fix.lua` got its part for the enemies' ways on 2026-12-24. Its Lua, run over the exe of CL-172636, matches the
 new patterns as often as it should (six reserves, one limit, one cleanup budget). Tried in the game: one blocker grown to 80 m filled the
