@@ -30,6 +30,7 @@ Each file's header says what it fixes, how, and which lines `bitfix.txt` should 
 | `salute_crash_fix.lua` | **Salute Crash Fix.** An access violation reading 0x178 at `FSD-Win64-Shipping.exe+0x1559575` (CL-172636) when a player salutes while holding a modded weapon or tool that has no animation set. The salute keeps the character's own montages instead. |
 | `precision_streak_fix.lua` | **Precision Streak Fix.** Not a crash: the perk Precision Streak's accuracy bonus never reached a dwarf's gun. The game's spread code looks for the shooter's stats on a pawn class dwarves do not belong to, so the perk's ×2 spread reduction was lost. It now reads the dwarf's own stats, for guns the dwarf holds, so spread halves while the streak lasts. Placed sentry guns keep their stock spread. The perk's recoil and reload parts already worked and are not touched. |
 | `terrain_spawn_crash_fix.lua` | **Terrain Spawn Crash Fix.** An access violation reading 0x3 at `FSD-Win64-Shipping.exe+0x1578230` mid-mission, on the experimental build CL-166125: while the game picks free spots on the cave surface (for enemy spawns), it reads a terrain chunk whose triangle group has no index list. The group is skipped instead. |
+| `pathfinder_crash_fix.lua` | **Pathfinder Crash Fix.** An access violation at `FSD-Win64-Shipping.exe+0x19A2D3D` (CL-172636) mid-mission, writing to a random address; crash reports with names call the place `FFSDPhysicsReplication::RemoveReplicatedTarget`. An enemy asks for a point to go to and then drops the plan, because it dies or sees a dwarf, and the game writes the answer into memory it has already given back. That can also damage something else and crash the game later, somewhere else. Enemies are moved by the host's game, so the host needs this one (or you, when you play alone). |
 
 ### Not crashes: bugs of the game
 
@@ -51,6 +52,13 @@ guest you get what your host has.
 | `mod_menu_fix.lua` | you | **Mod Menu Fix.** In the game's own mod menu, mods and authors that start with a small letter came after Z, and a mod loadout went on counting a mod that is gone. |
 
 ## Status against the current game build
+
+`pathfinder_crash_fix.lua` was added on 2026-12-28 from a player's crash report. Its Lua, run over the exes of CL-172636
+and CL-171157, finds its four places in each. Then in a mission of CL-172636, one player alone: a test mod asked for
+points and was gone before the answers came, and the memory given back was put to other use at once. The stock game
+crashed at the address above. With the file the game went through the same steps, all 4,200 late answers had landed in
+memory that was kept for them, and calls that wait for their answer got it as before. It has not been tried in a game
+with others.
 
 The eleven files under "Not crashes" were added on 2026-12-24 for CL-172636. Each pattern matches once in its exe, and the
 game's own functions, run from a copy of the exe before and after the patch, do the wrong thing before and the right one
