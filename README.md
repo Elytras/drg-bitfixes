@@ -84,6 +84,7 @@ those you want.
 | `boss_tentacles_fix.lua` | host | harder | **Boss Tentacles Fix.** Once one arm of the Rival Nemesis was gone, the other left a dwarf alone for the rest of the fight. The Walking Plagueheart stood still for 3.5 s too long after his spikes. |
 | `plague_growth_fix.lua` | host | harder | **Plague Growth Fix.** In a team of three or four the infected praetorian and breeder have more growths, but died after as many as ever. |
 | `stones_and_towers_balance_fix.lua` | host | towers harder, stones easier | **Stones and Towers Balance Fix.** The spore towers nearest to the team send the worm pods, and each lets out all of its worms, not one. A core stone calls reinforcements every 10 s, not every 5. |
+| `crossbow_rejoin_fix.lua` | you | both | **Crossbow Rejoin Fix.** Who left a mission and came back had one crossbow bolt less. With the overclock that shoots three at a time it was the other way round: all the plain bolts were back, as if new. |
 | `rejoin_ammo_fix.lua` | you | both | **Rejoin Ammo Fix.** Who came back into a mission with less or more ammunition than usual could carry what is usual elsewhere. |
 | `pipeline_boost_fix.lua` | you, as host | slower | **Pipeline Boost Fix.** A host, or who plays alone, was pushed on twice as long by each boost on a pipeline or rail as a guest. |
 
@@ -97,6 +98,10 @@ byte was as written. With these and the older "Not crashes" files together, a mi
 let loose on the player, the Walking Plagueheart and the Rival Nemesis among them, went on through all of it, as it did
 without them. **None of the single fixes has been watched there yet**, and none has been tried in a game with others. If one
 does something odd, take that file out and open an issue.
+
+`crossbow_rejoin_fix.lua` came later the same day. The game's own functions, run the same way, give 11 bolts and one on the
+string for 12 and one before the patch, and 12 and one after it; in the running game its bytes were as written. Coming back
+into a mission with it hasn't been tried there yet.
 
 `pathfinder_crash_fix.lua` was added on 2026-12-28 from a player's crash report. Its Lua, run over the exes of CL-172636
 and CL-171157, finds its four places in each. Then in a mission of CL-172636, one player alone: a test mod asked for
