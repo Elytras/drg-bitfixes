@@ -66,6 +66,7 @@ guest you get what your host has.
 | `mission_looks_fix.lua` | you | **Mission Looks Fix.** Who joined while a meteor fell heard its last sound too late. Another player's oil shale tool sucked in splinters from nowhere. The drillevator's engine glowed by the frames a second. The caretaker changed how fast it turns at once. |
 | `stones_and_towers_fix.lua` | you | **Stones and Towers Fix.** The first blow never pushed a core stone, and its first beam went off its aim. Mission control praised you for a neutralized contagion spike as you landed. The light in a glowing plant's trunk came too slowly and never went out. |
 | `cave_angel_fix.lua` | you | **Cave Angel Fix.** Who let go of a Cave Angel too early lay down stiff the next time they were downed. |
+| `ledge_grab_aim_fix.lua` | you | **Ledge Grab Aim Fix.** Right after you climbed a ledge, a platform, grenade, bolt or anything else that flies went steeply up when something close was on your crosshair: it started at the muzzle, which hangs far below your eyes until the weapon is up again. While that lasts, and whenever you draw a weapon, such a shot now starts at your eyes. |
 
 ### Fixes that change the balance
 
@@ -102,6 +103,12 @@ does something odd, take that file out and open an issue.
 `crossbow_rejoin_fix.lua` came later the same day. The game's own functions, run the same way, give 11 bolts and one on the
 string for 12 and one before the patch, and 12 and one after it; in the running game its bytes were as written. Coming back
 into a mission with it hasn't been tried there yet.
+
+`ledge_grab_aim_fix.lua` was added on 2027-01-01 for CL-172636. The game's own shot, run from a copy of the exe, goes where one
+looks with it while the climb or the draw animation plays, and twelve other shots stay the same to the byte. In the running
+game, one player alone with the platform gun, a shot while the gun came up after a climb started 41 cm below the eyes, and
+with the file at the eyes; standing, before and after, nothing changed. The climb was started by a command there, no shot
+fell into the climb itself, and the other weapons have not been tried.
 
 `pathfinder_crash_fix.lua` was added on 2026-12-28 from a player's crash report. Its Lua, run over the exes of CL-172636
 and CL-171157, finds its four places in each. Then in a mission of CL-172636, one player alone: a test mod asked for
